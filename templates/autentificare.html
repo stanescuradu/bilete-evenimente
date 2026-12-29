@@ -1,0 +1,11 @@
+{% extends "baza.html" %}
+{% block titlu %}Intră în cont{% endblock %}
+{% block continut %}
+<form class="formular ingust" method="post">
+  <h1>Intră în cont</h1>
+  <label>Email <input type="email" name="email" value="{{ formular.email }}" autocomplete="email" required></label>
+  <label>Parolă <input type="password" name="parola" autocomplete="current-password" required></label>
+  <button class="buton">Intră în cont</button>
+  <p>Nu ai cont? <a href="/inregistrare">Creează unul</a></p>
+</form>
+{% endblock %}

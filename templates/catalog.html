@@ -1,0 +1,30 @@
+{% extends "baza.html" %}
+{% from "_bucati.html" import card %}
+{% block titlu %}Evenimente{% endblock %}
+{% block continut %}
+<h1>Evenimente</h1>
+<form class="filtre">
+  <label>Nume <input type="search" name="q" value="{{ cautare }}"></label>
+  <label>Categorie
+    <select name="categorie">
+      <option value="">Toate</option>
+      {% for c in categorii %}<option value="{{ c.id }}" {{ 'selected' if c.id == categorie }}>{{ c.nume }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Preț de la <input type="number" name="pret_min" min="0" value="{{ pretMin }}"></label>
+  <label>până la <input type="number" name="pret_max" min="0" value="{{ pretMax }}"></label>
+  <label>Ordonează
+    <select name="sortare">
+      {% for cheie, nume in [['data', 'După data evenimentului'], ['nou', 'Cele mai noi'], ['pret_crescator', 'Preț crescător'], ['pret_descrescator', 'Preț descrescător']] %}
+      <option value="{{ cheie }}" {{ 'selected' if cheie == sortare }}>{{ nume }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="buton">Aplică</button>
+</form>
+{% if evenimente.length %}
+<div class="grila">{% for e in evenimente %}{{ card(e) }}{% endfor %}</div>
+{% else %}
+<p>Niciun eveniment nu se potrivește. <a href="/evenimente">Șterge filtrele</a></p>
+{% endif %}
+{% endblock %}

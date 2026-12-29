@@ -1,0 +1,38 @@
+{% extends "baza.html" %}
+{% from "_bucati.html" import sume_comanda %}
+{% block titlu %}Finalizarea comenzii{% endblock %}
+{% block continut %}
+<h1>Finalizarea comenzii</h1>
+<form class="doua-coloane" method="post" id="formular-comanda">
+  <input type="hidden" name="total_vazut" value="{{ sume.total }}">
+  <div class="formular">
+    <label>Nume complet <input name="nume" value="{{ client.nume }}" minlength="3" autocomplete="name" required></label>
+    <label>Telefon <input type="tel" name="telefon" value="{{ client.telefon }}" placeholder="07xxxxxxxx" autocomplete="tel" required></label>
+    <label>Email <input type="email" name="email" value="{{ client.email }}" autocomplete="email" required></label>
+    <label>Adresa de livrare și facturare <input name="adresa" value="{{ client.adresa }}" minlength="10" placeholder="Stradă, număr, localitate, județ" autocomplete="street-address" required></label>
+    <fieldset>
+      <legend>Livrare</legend>
+      {% for cheie, m in livrare %}
+      <label class="optiune"><input type="radio" name="livrare" value="{{ cheie }}" {{ 'checked' if client.livrare == cheie }} required>
+        {{ m.nume }} ({% if m.cost %}{{ m.cost }} lei{% else %}gratuit{% endif %})</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Plată</legend>
+      {% for cheie, nume in plata %}
+      <label class="optiune"><input type="radio" name="plata" value="{{ cheie }}" {{ 'checked' if client.plata == cheie }} required>
+        {{ nume }}{% if cheie == 'ramburs' %} (doar la livrarea prin curier){% endif %}</label>
+      {% endfor %}
+    </fieldset>
+    <label class="optiune"><input type="checkbox" name="acord" value="da" required>
+      <span>Accept <a href="/pagina/termeni" target="_blank">termenii și condițiile</a>
+      și am citit <a href="/pagina/retur" target="_blank">politica de retur</a>.</span></label>
+  </div>
+  <aside class="panou">
+    <ul class="simplu">{% for l in linii %}<li>{{ l.cantitate }} × {{ l.eveniment.titlu }}</li>{% endfor %}</ul>
+    {{ sume_comanda(sume) }}
+    <p class="nota">Prin curier se adaugă {{ livrare.curier.cost }} lei, deci totalul este {{ sume.total + livrare.curier.cost }} lei.</p>
+    <button class="buton lat">Trimite comanda cu obligația de plată</button>
+  </aside>
+</form>
+{% endblock %}

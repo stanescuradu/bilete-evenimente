@@ -1,0 +1,22 @@
+{% extends "admin/baza_admin.html" %}
+{% block admin %}
+<h1>{{ 'Editează evenimentul' if evenimentId else 'Eveniment nou' }}</h1>
+<form class="formular" method="post" enctype="multipart/form-data">
+  <label>Titlu <input name="titlu" value="{{ eveniment.titlu }}" required></label>
+  <label>Descriere <textarea name="descriere" rows="5" required>{{ eveniment.descriere }}</textarea></label>
+  <label>Categorie
+    <select name="categorie_id" required>
+      {% for c in categorii %}<option value="{{ c.id }}" {{ 'selected' if c.id == eveniment.categorie_id }}>{{ c.nume }}</option>{% endfor %}
+    </select></label>
+  <label>Locație <input name="locatie" value="{{ eveniment.locatie }}" required></label>
+  <label>Data și ora <input type="datetime-local" name="data_eveniment" value="{{ (eveniment.data_eveniment or '')|replace(' ', 'T') }}" required></label>
+  <label>Preț în lei, cu TVA <input type="number" name="pret" min="1" value="{{ eveniment.pret }}" required></label>
+  <label>Locuri disponibile <input type="number" name="stoc" min="0" value="{{ eveniment.stoc }}" required></label>
+  <input type="hidden" name="stoc_vechi" value="{{ stocVechi }}">
+  {% if eveniment.imagine %}<img src="/static/imagini/{{ eveniment.imagine }}" alt="Imaginea actuală" width="240" height="160">{% endif %}
+  <label>Imagine JPG, PNG sau WEBP <input type="file" name="imagine" accept=".jpg,.jpeg,.png,.webp" {{ 'required' if not evenimentId }}></label>
+  <label class="optiune"><input type="checkbox" name="evidentiat" value="1" {{ 'checked' if eveniment.evidentiat }}> Apare pe prima pagină</label>
+  <button class="buton">Salvează</button>
+  <p class="nota">Când scazi prețul, reducerea apare singură în magazin, calculată din istoricul prețurilor.</p>
+</form>
+{% endblock %}

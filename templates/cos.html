@@ -1,0 +1,39 @@
+{% extends "baza.html" %}
+{% from "_bucati.html" import sume_comanda %}
+{% block titlu %}Coșul tău{% endblock %}
+{% block continut %}
+<h1>Coșul tău</h1>
+{% if not linii.length %}
+<p>Coșul este gol. <a href="/evenimente">Alege un eveniment</a></p>
+{% else %}
+<div class="doua-coloane">
+  <div>
+    {% for l in linii %}
+    <div class="linie-cos">
+      <img src="/static/imagini/{{ l.eveniment.imagine }}" alt="" width="120" height="80">
+      <div class="linie-text">
+        <a href="/eveniment/{{ l.eveniment.id }}"><b>{{ l.eveniment.titlu }}</b></a>
+        <br>{{ l.eveniment.data_eveniment|data }}<br>{{ l.eveniment.pret }} lei biletul
+      </div>
+      <b class="linie-total">{{ l.total }} lei</b>
+      <div class="linie-actiuni">
+        <form class="rand" method="post" action="/cos/modifica/{{ l.eveniment.id }}">
+          <input type="number" name="cantitate" value="{{ l.cantitate }}" min="1" max="{{ l.maxim }}" aria-label="Număr de bilete" required>
+          <button class="buton secundar">Actualizează</button>
+        </form>
+        <form method="post" action="/cos/sterge/{{ l.eveniment.id }}"><button class="ca-link">Șterge</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <aside class="panou">
+    <form class="rand" method="post" action="/cos/cupon">
+      <label>Cod de reducere <input name="cod" value="{{ cupon.cod if cupon }}"></label>
+      <button class="buton secundar">Aplică</button>
+    </form>
+    {{ sume_comanda(sume) }}
+    <a class="buton lat" href="/finalizare">Finalizează comanda</a>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "baza.html" %}
+{% from "_bucati.html" import sume_comanda, tabel_produse, date_livrare %}
+{% block titlu %}Comanda {{ comanda.id }}{% endblock %}
+{% block continut %}
+<h1>Comanda nr. {{ comanda.id }}</h1>
+<p>Plasată la {{ comanda.creata_la|data }}. Status: <span class="status">{{ comanda.status }}</span></p>
+{% if comanda.status == 'nouă' %}
+<p class="mesaj">Biletele cu cod QR apar aici după ce confirmăm comanda.
+  {% if comanda.plata == 'transfer' %}Plătește {{ comanda.total }} lei în contul RO00 EXEM 0000 0000 0000 0007 (cont fictiv), cu detaliile „Comanda {{ comanda.id }}”.{% endif %}</p>
+{% endif %}
+{% if bilete.length %}
+<h2>Biletele tale</h2>
+{% for b in bilete %}
+<div class="bilet-qr">
+  <img src="{{ b.qr }}" alt="Cod QR pentru biletul {{ b.cod }}" width="150" height="150">
+  <div><h3>{{ b.titlu }}</h3><p>{{ b.data_eveniment|data }}<br>{{ b.locatie }}</p>
+    <p><a href="/bilet/{{ b.cod }}">{{ b.cod }}</a></p></div>
+</div>
+{% endfor %}
+{% endif %}
+<h2>Sumar</h2>
+<div class="doua-coloane">
+  <div>{{ tabel_produse(produse) }}{{ date_livrare(comanda, livrare, plata) }}</div>
+  <aside class="panou">{{ sume_comanda(comanda) }}</aside>
+</div>
+{% endblock %}

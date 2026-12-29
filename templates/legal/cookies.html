@@ -1,0 +1,17 @@
+{% extends "baza.html" %}
+{% block titlu %}Politica de cookies{% endblock %}
+{% block continut %}
+<article class="legal">
+<h1>Politica de cookies</h1>
+<p>Un cookie este un fișier mic, salvat de browser la cererea site-ului.</p>
+<div class="tabel"><table>
+  <thead><tr><th>Cookie</th><th>Rol</th><th>Durată</th></tr></thead>
+  <tbody>
+    <tr><td>session</td><td>Necesar: ține minte contul autentificat și coșul</td><td>Până închizi browserul</td></tr>
+    <tr><td>acord_cookies</td><td>Necesar: reține alegerea ta din banner</td><td>180 de zile</td></tr>
+  </tbody>
+</table></div>
+<p>Cookie-urile necesare nu au nevoie de acord. În acest moment site-ul nu folosește cookie-uri opționale, de analiză sau de publicitate. Dacă le vom adăuga, vor porni numai după ce apeși Accept.</p>
+<p><button class="buton secundar" id="schimba-acordul">Schimbă alegerea</button></p>
+</article>
+{% endblock %}

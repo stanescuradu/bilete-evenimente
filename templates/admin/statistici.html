@@ -1,0 +1,30 @@
+{% extends "admin/baza_admin.html" %}
+{% block admin %}
+<h1>Statistici</h1>
+<form class="filtre">
+  <label>De la <input type="date" name="de_la" value="{{ deLa }}"></label>
+  <label>Până la <input type="date" name="pana" value="{{ pana }}"></label>
+  <button class="buton">Arată</button>
+</form>
+<div class="cifre">
+  <div><b>{{ venituri }} lei</b>venituri</div>
+  <div><b>{{ comenzi }}</b>comenzi</div>
+  <div><b>{{ medie }} lei</b>comanda medie</div>
+</div>
+<p class="nota">Comenzile anulate nu sunt numărate. Veniturile includ livrarea.</p>
+<h2>Venituri pe zile</h2>
+{% if peZile.length %}
+<div class="grafic">
+  {% for z in peZile %}
+  <span>{{ z.zi|zi }} {{ z.zi|luna }}</span>
+  <div><i style="width: {{ z.venituri * 100 / maxim }}%"></i></div>
+  <span class="nr">{{ z.venituri }} lei</span>
+  {% endfor %}
+</div>
+{% else %}<p>Nicio vânzare în perioada aleasă.</p>{% endif %}
+<h2>Cele mai vândute</h2>
+<div class="tabel"><table>
+  <thead><tr><th>Eveniment</th><th class="nr">Bilete</th><th class="nr">Valoare</th></tr></thead>
+  <tbody>{% for t in top %}<tr><td>{{ t.titlu }}</td><td class="nr">{{ t.bilete }}</td><td class="nr">{{ t.valoare }} lei</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

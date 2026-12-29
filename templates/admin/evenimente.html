@@ -1,0 +1,13 @@
+{% extends "admin/baza_admin.html" %}
+{% block admin %}
+<h1>Evenimente</h1>
+<p><a class="buton" href="/admin/evenimente/nou">Adaugă eveniment</a></p>
+<div class="tabel"><table>
+  <thead><tr><th>Eveniment</th><th>Categorie</th><th>Data</th><th class="nr">Preț</th><th class="nr">Locuri</th><th></th></tr></thead>
+  <tbody>{% for e in evenimente %}
+    <tr><td><a href="/admin/evenimente/{{ e.id }}">{{ e.titlu }}</a></td><td>{{ e.categorie }}</td>
+        <td>{{ e.data_eveniment|data }}</td><td class="nr">{{ e.pret }} lei</td><td class="nr">{{ e.stoc }}</td>
+        <td><form method="post" action="/admin/evenimente/{{ e.id }}/sterge" data-confirma="Ștergi evenimentul „{{ e.titlu }}”?"><button class="ca-link">Șterge</button></form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

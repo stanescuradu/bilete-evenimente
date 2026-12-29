@@ -1,0 +1,22 @@
+{% extends "admin/baza_admin.html" %}
+{% block admin %}
+<h1>Cupoane</h1>
+<div class="tabel"><table>
+  <thead><tr><th>Cod</th><th>Reducere</th><th>Valabil</th><th class="nr">Folosiri</th><th></th></tr></thead>
+  <tbody>{% for c in cupoane %}
+    <tr><td><b>{{ c.cod }}</b></td><td>{{ c.valoare }}{{ '%' if c.tip == 'procent' else ' lei' }}</td>
+        <td>{{ c.valabil_de }} – {{ c.valabil_pana }}</td><td class="nr">{{ c.folosiri }} din {{ c.limita }}</td>
+        <td><form method="post" action="/admin/cupoane/{{ c.id }}/sterge" data-confirma="Ștergi cuponul {{ c.cod }}?"><button class="ca-link">Șterge</button></form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<h2>Cupon nou</h2>
+<form class="filtre" method="post">
+  <label>Cod <input name="cod" value="{{ formular.cod }}" required></label>
+  <label>Tip <select name="tip"><option value="procent">Procent</option><option value="fix" {{ 'selected' if formular.tip == 'fix' }}>Sumă fixă, în lei</option></select></label>
+  <label>Valoare <input type="number" name="valoare" min="1" value="{{ formular.valoare }}" required></label>
+  <label>Valabil de la <input type="date" name="valabil_de" value="{{ formular.valabil_de }}" required></label>
+  <label>Până la <input type="date" name="valabil_pana" value="{{ formular.valabil_pana }}" required></label>
+  <label>Limită de folosiri <input type="number" name="limita" min="1" value="{{ formular.limita }}" required></label>
+  <button class="buton">Adaugă cuponul</button>
+</form>
+{% endblock %}

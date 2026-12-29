@@ -1,0 +1,10 @@
+{% extends "baza.html" %}
+{% block titlu %}Administrare{% endblock %}
+{% block continut %}
+<nav class="meniu-admin" aria-label="Administrare">
+  {% for adresa, nume in [['/admin', 'Statistici'], ['/admin/comenzi', 'Comenzi'], ['/admin/evenimente', 'Evenimente'], ['/admin/cupoane', 'Cupoane']] %}
+  <a href="{{ adresa }}" {% if cale == adresa %}aria-current="page"{% endif %}>{{ nume }}</a>
+  {% endfor %}
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}

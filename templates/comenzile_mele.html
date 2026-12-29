@@ -1,0 +1,16 @@
+{% extends "baza.html" %}
+{% block titlu %}Comenzile mele{% endblock %}
+{% block continut %}
+<h1>Comenzile mele</h1>
+{% if comenzi.length %}
+<div class="tabel"><table>
+  <thead><tr><th>Comanda</th><th>Data</th><th>Status</th><th class="nr">Total</th></tr></thead>
+  <tbody>{% for c in comenzi %}
+    <tr><td><a href="/comanda/{{ c.id }}">Nr. {{ c.id }}</a></td><td>{{ c.creata_la|data }}</td>
+        <td><span class="status">{{ c.status }}</span></td><td class="nr">{{ c.total }} lei</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}
+<p>Nu ai nicio comandă încă. <a href="/evenimente">Alege un eveniment</a></p>
+{% endif %}
+{% endblock %}

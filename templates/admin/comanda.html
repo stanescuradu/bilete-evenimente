@@ -1,0 +1,18 @@
+{% extends "admin/baza_admin.html" %}
+{% from "_bucati.html" import sume_comanda, tabel_produse, date_livrare %}
+{% block admin %}
+<h1>Comanda nr. {{ comanda.id }}</h1>
+<p>Plasată la {{ comanda.creata_la|data }}. Status: <span class="status">{{ comanda.status }}</span></p>
+{% if comanda.status != 'anulată' %}
+<form class="rand" method="post">
+  <label>Status nou
+    <select name="status">{% for s in statusuri %}<option {{ 'selected' if s == comanda.status }}>{{ s }}</option>{% endfor %}</select></label>
+  <button class="buton">Schimbă statusul</button>
+</form>
+<p class="nota">Anularea este definitivă și pune locurile înapoi în stoc.</p>
+{% endif %}
+<div class="doua-coloane">
+  <div>{{ tabel_produse(produse) }}{{ date_livrare(comanda, livrare, plata) }}</div>
+  <aside class="panou">{{ sume_comanda(comanda) }}</aside>
+</div>
+{% endblock %}

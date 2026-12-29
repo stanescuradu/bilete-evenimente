@@ -1,0 +1,32 @@
+{% extends "baza.html" %}
+{% from "_bucati.html" import card, pret %}
+{% block titlu %}{{ eveniment.titlu }}{% endblock %}
+{% block continut %}
+<article class="detaliu">
+  <div class="detaliu-text">
+    <img src="/static/imagini/{{ eveniment.imagine }}" alt="Afiș pentru {{ eveniment.titlu }}" width="600" height="400">
+    <h1>{{ eveniment.titlu }}</h1>
+    <p>{{ eveniment.locatie }} · <a href="/evenimente?categorie={{ eveniment.categorie_id }}">{{ eveniment.categorie }}</a></p>
+    <p class="descriere">{{ eveniment.descriere }}</p>
+  </div>
+  <div class="cotor cotor-dreapta">
+    <b>{{ eveniment.data_eveniment|zi }}</b>
+    <span class="luna">{{ eveniment.data_eveniment|luna }} {{ eveniment.data_eveniment|an }}, ora {{ eveniment.data_eveniment|ora }}</span>
+    <p class="pret-mare">{{ pret(eveniment) }}</p>
+    <p class="nota">TVA inclus.{% if eveniment.pret_vechi %} Prețul tăiat este cel mai mic din cele 30 de zile dinaintea reducerii.{% endif %}</p>
+    {% if eveniment.stoc > 0 %}
+    <p>{% if eveniment.stoc <= 10 %}<span class="epuizat">Ultimele locuri: {{ eveniment.stoc }}</span>{% else %}În stoc: {{ eveniment.stoc }} locuri{% endif %}</p>
+    <form class="rand" method="post" action="/cos/adauga/{{ eveniment.id }}">
+      <label>Bilete <input type="number" name="cantitate" value="1" min="1" max="{{ maxim }}" required></label>
+      <button class="buton">Adaugă în coș</button>
+    </form>
+    {% else %}
+    <p class="epuizat">Epuizat. Nu mai sunt locuri la acest eveniment.</p>
+    {% endif %}
+  </div>
+</article>
+{% if similare.length %}
+<h2>Evenimente similare</h2>
+<div class="grila">{% for e in similare %}{{ card(e) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

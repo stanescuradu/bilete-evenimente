@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titlu %}Bilete la evenimente din Brașov{% endblock %} | Rândul 7</title>
+  <meta name="description" content="Bilete la concerte, stand-up, teatru și workshop-uri din Brașov.">
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/stil.css">
+</head>
+<body>
+<header class="antet">
+  <div class="cadru antet-rand">
+    <a class="logo" href="/">
+      <img src="/static/logo.svg" alt="" width="40" height="40">Rândul 7
+    </a>
+    <form class="cautare" action="/evenimente" role="search">
+      <input type="search" name="q" placeholder="Caută un eveniment" aria-label="Caută un eveniment">
+      <button class="buton">Caută</button>
+    </form>
+    <nav class="cont" aria-label="Contul tău">
+      {% if utilizator %}
+        {% if utilizator.rol == 'admin' %}<a href="/admin">Administrare</a>{% endif %}
+        <a href="/comenzile-mele">Comenzile mele</a>
+        <form method="post" action="/deconectare"><button class="ca-link">Ieși din cont</button></form>
+      {% else %}
+        <a href="/autentificare">Intră în cont</a>
+      {% endif %}
+      <a class="cos-link" href="/cos">Coș <b>{{ bucatiInCos }}</b></a>
+    </nav>
+  </div>
+  <nav class="cadru categorii" aria-label="Categorii">
+    <a href="/evenimente">Toate evenimentele</a>
+    {% for c in categorii %}<a href="/evenimente?categorie={{ c.id }}">{{ c.nume }}</a>{% endfor %}
+  </nav>
+</header>
+
+<main class="cadru">
+  {% for m in mesaje() %}
+    <p class="mesaj {{ m.tip }}" role="status">{{ m.text }}</p>
+  {% endfor %}
+  {% block continut %}{% endblock %}
+</main>
+
+<footer class="subsol">
+  <div class="cadru subsol-rand">
+    <div>
+      <b>Rândul 7 Events SRL</b><br>
+      Str. Scenei nr. 7, Brașov
+    </div>
+    <nav aria-label="Informații legale">
+      <a href="/pagina/termeni">Termeni și condiții</a>
+      <a href="/pagina/confidentialitate">Politica de confidențialitate</a>
+      <a href="/pagina/cookies">Politica de cookies</a>
+      <a href="/pagina/retur">Politica de retur</a>
+      <a href="/pagina/contact">Contact</a>
+    </nav>
+    <nav aria-label="Protecția consumatorului">
+      <a href="https://anpc.ro/" rel="noopener" target="_blank">ANPC</a>
+      <a href="https://reclamatiisal.anpc.ro/" rel="noopener" target="_blank">ANPC: soluționarea alternativă a litigiilor (SAL)</a>
+      <a href="https://ec.europa.eu/consumers/odr" rel="noopener" target="_blank">Soluționarea online a litigiilor (SOL)</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="banner" id="banner-cookies" hidden>
+  <p>Folosim cookie-uri necesare pentru cont și coș. Pe cele opționale le alegi tu.
+     <a href="/pagina/cookies">Politica de cookies</a></p>
+  <button class="buton" data-acord="accept">Accept</button>
+  <button class="buton" data-acord="refuz">Refuz</button>
+</div>
+<script src="/static/script.js"></script>
+</body>
+</html>

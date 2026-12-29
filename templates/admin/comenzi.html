@@ -1,0 +1,11 @@
+{% extends "admin/baza_admin.html" %}
+{% block admin %}
+<h1>Comenzi</h1>
+<div class="tabel"><table>
+  <thead><tr><th>Comanda</th><th>Data</th><th>Client</th><th>Status</th><th class="nr">Total</th></tr></thead>
+  <tbody>{% for c in comenzi %}
+    <tr><td><a href="/admin/comenzi/{{ c.id }}">Nr. {{ c.id }}</a></td><td>{{ c.creata_la|data }}</td>
+        <td>{{ c.nume }}</td><td><span class="status">{{ c.status }}</span></td><td class="nr">{{ c.total }} lei</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

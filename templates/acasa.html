@@ -1,0 +1,26 @@
+{% extends "baza.html" %}
+{% from "_bucati.html" import card %}
+{% block continut %}
+<section class="deschidere">
+  <div>
+    <h1>Ieși din casă. <span class="legat">Ți-am</span> păstrat un loc.</h1>
+    <p>Concerte, stand-up, teatru și workshop-uri din Brașov, cu bilet în contul tău.</p>
+    <a class="buton" href="/evenimente">Vezi toate evenimentele</a>
+  </div>
+  {% if primul %}
+  {% set e = primul %}
+  <a class="bilet-mare" href="/eveniment/{{ e.id }}">
+    <div>
+      <img src="/static/imagini/{{ e.imagine }}" alt="" width="600" height="400">
+      <div class="bilet-mare-text">
+        <h2>{{ e.titlu }}</h2>
+        <p>{{ e.locatie }}, ora {{ e.data_eveniment|ora }}</p>
+      </div>
+    </div>
+    <div class="cotor cotor-dreapta"><b>{{ e.data_eveniment|zi }}</b>{{ e.data_eveniment|luna }}<span class="pret">{{ e.pret }} lei</span></div>
+  </a>
+  {% endif %}
+</section>
+<h2>Recomandate</h2>
+<div class="grila">{% for e in celelalte %}{{ card(e) }}{% endfor %}</div>
+{% endblock %}

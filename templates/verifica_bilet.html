@@ -1,0 +1,11 @@
+{% extends "baza.html" %}
+{% block titlu %}Verificare bilet{% endblock %}
+{% block continut %}
+{% if valid %}
+<h1>Bilet valid</h1>
+<p><b>{{ bilet.titlu }}</b><br>{{ bilet.data_eveniment|data }}<br>{{ bilet.locatie }}</p>
+{% else %}
+<h1>Biletul nu este valid</h1>
+<p>Codul nu există, comanda nu este confirmată sau evenimentul a trecut.</p>
+{% endif %}
+{% endblock %}

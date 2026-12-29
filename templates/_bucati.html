@@ -1,0 +1,48 @@
+{# Bucăți de pagină folosite în mai multe locuri. #}
+
+{% macro pret(e) %}
+<span class="pret">{{ e.pret }} lei</span>
+{% if e.pret_vechi %}
+  <s class="pret-vechi">{{ e.pret_vechi }} lei</s> <span class="procent">-{{ e.procent }}%</span>
+{% endif %}
+{% endmacro %}
+
+{% macro card(e) %}
+<a class="bilet-card" href="/eveniment/{{ e.id }}">
+  <img src="/static/imagini/{{ e.imagine }}" alt="" width="600" height="400" loading="lazy">
+  <div class="bilet-jos">
+    <div class="cotor"><b>{{ e.data_eveniment|zi }}</b>{{ e.data_eveniment|luna }}</div>
+    <div class="bilet-text">
+      <h3>{{ e.titlu }}</h3>
+      <p>{{ e.locatie }}</p>
+      <p>{{ pret(e) }}{% if e.stoc == 0 %} <span class="epuizat">Epuizat</span>{% endif %}</p>
+    </div>
+  </div>
+</a>
+{% endmacro %}
+
+{% macro sume_comanda(s) %}
+<dl class="sume">
+  <div><dt>Subtotal</dt><dd>{{ s.subtotal }} lei</dd></div>
+  {% if s.reducere %}<div><dt>Reducere</dt><dd>-{{ s.reducere }} lei</dd></div>{% endif %}
+  {% if s.cost_livrare %}<div><dt>Livrare</dt><dd>{{ s.cost_livrare }} lei</dd></div>{% endif %}
+  <div class="total"><dt>Total, cu TVA inclus</dt><dd>{{ s.total }} lei</dd></div>
+</dl>
+{% endmacro %}
+
+{% macro tabel_produse(produse) %}
+<div class="tabel"><table>
+  <thead><tr><th>Eveniment</th><th class="nr">Preț</th><th class="nr">Bilete</th><th class="nr">Total</th></tr></thead>
+  <tbody>
+  {% for p in produse %}
+    <tr><td>{{ p.titlu }}</td><td class="nr">{{ p.pret }} lei</td><td class="nr">{{ p.cantitate }}</td><td class="nr">{{ p.pret * p.cantitate }} lei</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+{% macro date_livrare(c, livrare, plata) %}
+<p>{{ c.nume }}<br>{{ c.telefon }}<br>{{ c.email }}<br>{{ c.adresa }}</p>
+<p>{{ livrare[c.livrare].nume }}<br>{{ plata[c.plata] }}</p>
+{% if c.cod_cupon %}<p>Cod de reducere: {{ c.cod_cupon }}</p>{% endif %}
+{% endmacro %}
