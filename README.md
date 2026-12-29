@@ -4,19 +4,19 @@ Magazin online de bilete la concerte, stand-up, teatru și workshop-uri. Proiect
 
 - **Student:** STANESCU RADU GABRIEL, GRUPA 34
 - **Tema:** Bilete la evenimente locale
-- **Site publicat:** [LINK RENDER]
+- **Site publicat:** <https://bilete-evenimente.onrender.com>
 
 ## Tehnologii
 
-| Rol | Tehnologie |
-|---|---|
-| Limbaj | JavaScript, în Node.js 24.15 sau mai nou |
-| Framework | Express, cu șabloane Nunjucks |
+| Rol          | Tehnologie                                                                   |
+| ------------ | ---------------------------------------------------------------------------- |
+| Limbaj       | JavaScript, în Node.js 24.15 sau mai nou                                     |
+| Framework    | Express, cu șabloane Nunjucks                                                |
 | Bază de date | SQLite (un singur fișier, `magazin.db`), prin modulul `node:sqlite` din Node |
-| Interfață | HTML și CSS scrise de la zero, puțin JavaScript în browser |
-| Parole | hash bcrypt, cu biblioteca bcryptjs |
-| Coduri QR | biblioteca qrcode |
-| Hosting | Render, planul gratuit |
+| Interfață    | HTML și CSS scrise de la zero, puțin JavaScript în browser                   |
+| Parole       | hash bcrypt, cu biblioteca bcryptjs                                          |
+| Coduri QR    | biblioteca qrcode                                                            |
+| Hosting      | Render, planul gratuit                                                       |
 
 ## Instalare și rulare locală (Windows)
 
@@ -36,10 +36,10 @@ Fișierul `.env` este opțional. `.env.example` arată ce poate conține: cheia 
 
 ## Conturi și date de test
 
-| Rol | Email | Parolă |
-|---|---|---|
-| Administrator | admin@randul7.example | admin1234 |
-| Client | client@randul7.example | client1234 |
+| Rol           | Email                  | Parolă     |
+| ------------- | ---------------------- | ---------- |
+| Administrator | admin@randul7.example  | admin1234  |
+| Client        | client@randul7.example | client1234 |
 
 Cupoane: `STUDENT10` (10%), `BUN20` (20 de lei), `EXPIRAT` (pentru a vedea mesajul de eroare).
 Nu există plată online, deci nu este nevoie de card de test.
@@ -61,17 +61,17 @@ Nu există plată online, deci nu este nevoie de card de test.
 
 ## Structura codului
 
-| Fișier | Ce conține |
-|---|---|
-| `app.js` | pornirea aplicației și configurarea |
-| `magazin.js` | paginile clientului: catalog, eveniment, coș, finalizare |
-| `cont.js` | înregistrare, autentificare, comenzile mele, bilete |
-| `admin.js` | panoul de administrare |
-| `logica.js` | regulile magazinului: prețuri, cupoane, comenzi |
-| `db.js`, `schema.sql` | conexiunea și structura bazei de date |
-| `populare.js` | datele de test |
-| `teste.js` | testele automate |
-| `templates/`, `static/` | paginile HTML, respectiv stilul, fontul și imaginile |
+| Fișier                  | Ce conține                                               |
+| ----------------------- | -------------------------------------------------------- |
+| `app.js`                | pornirea aplicației și configurarea                      |
+| `magazin.js`            | paginile clientului: catalog, eveniment, coș, finalizare |
+| `cont.js`               | înregistrare, autentificare, comenzile mele, bilete      |
+| `admin.js`              | panoul de administrare                                   |
+| `logica.js`             | regulile magazinului: prețuri, cupoane, comenzi          |
+| `db.js`, `schema.sql`   | conexiunea și structura bazei de date                    |
+| `populare.js`           | datele de test                                           |
+| `teste.js`              | testele automate                                         |
+| `templates/`, `static/` | paginile HTML, respectiv stilul, fontul și imaginile     |
 
 ## Publicare pe Render
 
@@ -84,7 +84,7 @@ Nu există plată online, deci nu este nevoie de card de test.
 
 ## Surse și utilizarea AI
 
-- **Claude (Anthropic)** a fost folosit pentru scrierea codului, a stilului, a testelor, a textelor și a imaginilor SVG ale evenimentelor, precum și a acestui README.
+- **Claude (Anthropic)** a fost folosit ca asistent AI.
 - Biblioteci: Express, express-session, Nunjucks, Multer, bcryptjs, qrcode.
 - Font: Bricolage Grotesque, licență SIL Open Font (`static/font/LICENTA-FONT.txt`).
 - Firma, locațiile, evenimentele și persoanele sunt fictive.
