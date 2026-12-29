@@ -1,9 +1,9 @@
-// Teste automate pentru coș, comenzi și prețuri (A16). Rulare: npm test
+// A16: npm test
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 
-// Baza de date a testelor stă doar în memorie. Trebuie aleasă înainte să se încarce db.js,
-// de aceea fișierele magazinului se importă mai jos, cu await import.
+// baza de date e în memorie și trebuie aleasă înainte să se încarce db.js,
+// de aceea importurile de mai jos sunt cu await
 process.env.BAZA_DE_DATE = ":memory:";
 const { app } = await import("./app.js");
 const { db, dataCaText } = await import("./db.js");
@@ -23,13 +23,12 @@ before(async () => {
   adresa = `http://localhost:${server.address().port}`;
 });
 after(() => server.close());
-beforeEach(() => populeaza()); // fiecare test pornește de la aceleași date
+beforeEach(() => populeaza());
 
 function stoc(id) {
   return db.prepare("SELECT stoc FROM evenimente WHERE id = ?").get(id).stoc;
 }
 
-// Trimite un formular fără să urmeze redirecționarea.
 function trimite(cale, formular, cookie = "") {
   return fetch(adresa + cale, {
     method: "POST", body: new URLSearchParams(formular), headers: { cookie }, redirect: "manual",
@@ -45,14 +44,14 @@ test("totalul coșului cu cupon", () => {
   const linii = citesteCos({ 2: 2, 6: 1 }); // 2 x 70 lei + 1 x 45 lei
   const fix = calculeazaTotal(linii, { tip: "fix", valoare: 20 }, 20);
   assert.equal(fix.subtotal, 185);
-  assert.equal(fix.total, 185); // reducerea de 20 acoperă livrarea de 20
+  assert.equal(fix.total, 185); // reducerea acoperă livrarea
   const procent = calculeazaTotal(linii, { tip: "procent", valoare: 10 }, 0);
-  assert.equal(procent.total, 167); // 18,5 lei se rotunjește la 18
+  assert.equal(procent.total, 167); // 18,5 se rotunjește la 18
 });
 
 test("prețul anterior este minimul din 30 de zile", () => {
   db.exec("DELETE FROM istoric_preturi WHERE eveniment_id = 2");
-  // 40 de lei a fost prea demult, deci minimul din ultimele 30 de zile este 80.
+  // 40 de lei e mai vechi de 30 de zile, deci nu contează
   for (const [pret, zile] of [[40, 100], [100, 50], [80, 20], [90, 10], [70, 0]]) {
     const data = new Date();
     data.setDate(data.getDate() - zile);
@@ -70,7 +69,7 @@ test("comanda scade stocul", () => {
 test("nu se poate comanda peste stoc și nu se salvează nimic", () => {
   const comenzi = () => db.prepare("SELECT COUNT(*) AS n FROM comenzi").get().n;
   const inainte = comenzi();
-  assert.throws(() => plaseazaComanda(1, { 2: 1, 5: 9 }, CLIENT, null), EroareComanda); // la evenimentul 5 sunt 8 locuri
+  assert.throws(() => plaseazaComanda(1, { 2: 1, 5: 9 }, CLIENT, null), EroareComanda); // evenimentul 5 are 8 locuri
   assert.equal(stoc(5), 8);
   assert.equal(comenzi(), inainte);
 });
@@ -89,7 +88,7 @@ test("clientul nu intră în administrare", async () => {
 });
 
 test("clientul nu vede comanda altcuiva", async () => {
-  // Comanda 1 este a clientului de test, iar aici intră administratorul.
+  // comanda 1 e a clientului, iar aici intră adminul
   const cookie = await cookieDupaAutentificare("admin@randul7.example", "admin1234");
   const raspuns = await fetch(adresa + "/comanda/1", { headers: { cookie } });
   assert.equal(raspuns.status, 404);
@@ -109,7 +108,6 @@ test("anularea dă înapoi folosirea cuponului", () => {
   assert.equal(gasesteCupon("BUN20").folosiri, 0);
 });
 
-// Trimite formularul de editare al evenimentului 5, cu valorile lui actuale și cu schimbările primite.
 async function editeazaEvenimentul5(schimbari) {
   const cookie = await cookieDupaAutentificare("admin@randul7.example", "admin1234");
   const eveniment = gasesteEveniment(5);
@@ -123,7 +121,7 @@ test("editarea unui eveniment salvează titlul nou", async () => {
 });
 
 test("editarea nu suprascrie locurile vândute între timp", async () => {
-  // Formularul a fost deschis când erau 8 locuri, apoi un client a cumpărat 3.
+  // formularul a fost deschis la 8 locuri, apoi s-au vândut 3
   plaseazaComanda(1, { 5: 3 }, CLIENT, null);
   await editeazaEvenimentul5({ stoc: 8, stoc_vechi: 8 });
   assert.equal(stoc(5), 5);
@@ -143,11 +141,11 @@ test("căutarea nu ține cont de diacritice și de litere mari", async () => {
 test("dacă prețul se schimbă înainte de comandă, clientul confirmă din nou", async () => {
   const cookie = await cookieDupaAutentificare("client@randul7.example", "client1234");
   await trimite("/cos/adauga/2", { cantitate: 1 }, cookie);
-  db.exec("UPDATE evenimente SET pret = 100 WHERE id = 2"); // clientul a văzut 70 de lei
+  db.exec("UPDATE evenimente SET pret = 100 WHERE id = 2"); // clientul văzuse 70 de lei
 
   const formular = { ...CLIENT, acord: "da", total_vazut: 70 };
   const refuzata = await trimite("/finalizare", formular, cookie);
-  assert.equal(refuzata.status, 200); // rămâne pe pagina de finalizare
+  assert.equal(refuzata.status, 200); // rămâne pe pagină
   const acceptata = await trimite("/finalizare", { ...formular, total_vazut: 100 }, cookie);
   assert.match(acceptata.headers.get("location"), /^\/comanda\//);
 });
@@ -170,7 +168,7 @@ test("adresa de email are nevoie de un domeniu complet", () => {
 });
 
 test("un formular prea mare primește pagina de eroare a magazinului", async (t) => {
-  t.mock.method(console, "error", () => {}); // eroarea este așteptată, nu o mai scriem în terminal
+  t.mock.method(console, "error", () => {}); // eroarea e așteptată
   const raspuns = await trimite("/autentificare", { email: "x".repeat(200000) });
   assert.match(await raspuns.text(), /A apărut o eroare/);
 });

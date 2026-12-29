@@ -1,4 +1,4 @@
--- Structura bazei de date. Preturile sunt in lei intregi, cu TVA inclus.
+-- preturile sunt in lei intregi, cu TVA
 
 DROP TABLE IF EXISTS bilete;
 DROP TABLE IF EXISTS comanda_produse;
@@ -22,7 +22,7 @@ CREATE TABLE categorii (
     nume TEXT NOT NULL UNIQUE
 );
 
--- Un eveniment este "produsul" magazinului, iar stocul inseamna locuri libere.
+-- stoc = locuri libere
 CREATE TABLE evenimente (
     id             INTEGER PRIMARY KEY,
     categorie_id   INTEGER NOT NULL REFERENCES categorii(id),
@@ -33,12 +33,12 @@ CREATE TABLE evenimente (
     pret           INTEGER NOT NULL CHECK (pret > 0),
     stoc           INTEGER NOT NULL CHECK (stoc >= 0),
     imagine        TEXT NOT NULL,
-    evidentiat     INTEGER NOT NULL DEFAULT 0,  -- 1 = apare pe prima pagina
-    activ          INTEGER NOT NULL DEFAULT 1,  -- 0 = sters din magazin
+    evidentiat     INTEGER NOT NULL DEFAULT 0,  -- 1 = pe prima pagina
+    activ          INTEGER NOT NULL DEFAULT 1,  -- 0 = sters
     creat_la       TEXT NOT NULL
 );
 
--- Fiecare pret pe care l-a avut un eveniment (pentru regula celor 30 de zile).
+-- pentru regula celor 30 de zile
 CREATE TABLE istoric_preturi (
     id           INTEGER PRIMARY KEY,
     eveniment_id INTEGER NOT NULL REFERENCES evenimente(id),
@@ -53,7 +53,7 @@ CREATE TABLE cupoane (
     valoare      INTEGER NOT NULL CHECK (valoare > 0),
     valabil_de   TEXT NOT NULL,                 -- 'AAAA-LL-ZZ'
     valabil_pana TEXT NOT NULL,
-    limita       INTEGER NOT NULL,              -- de cate ori poate fi folosit in total
+    limita       INTEGER NOT NULL,              -- folosiri in total
     folosiri     INTEGER NOT NULL DEFAULT 0
 );
 
@@ -75,8 +75,7 @@ CREATE TABLE comenzi (
     status        TEXT NOT NULL DEFAULT 'nouă'
 );
 
--- Titlul si pretul sunt copiate, ca o comanda veche sa nu se schimbe
--- cand administratorul modifica evenimentul.
+-- titlul si pretul sunt copiate, ca o comanda veche sa nu se schimbe
 CREATE TABLE comanda_produse (
     id           INTEGER PRIMARY KEY,
     comanda_id   INTEGER NOT NULL REFERENCES comenzi(id),
@@ -86,7 +85,7 @@ CREATE TABLE comanda_produse (
     cantitate    INTEGER NOT NULL
 );
 
--- Cate un rand pentru fiecare loc cumparat; codul ajunge in QR.
+-- un rand pentru fiecare loc, cu codul din QR
 CREATE TABLE bilete (
     id                 INTEGER PRIMARY KEY,
     comanda_produse_id INTEGER NOT NULL REFERENCES comanda_produse(id),

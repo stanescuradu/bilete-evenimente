@@ -1,5 +1,4 @@
-// Creează baza de date de la zero și o umple cu date de test.
-// Rulare: npm run populare   (ATENȚIE: șterge comenzile și conturile existente)
+// șterge tot și pune datele de test: npm run populare
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
@@ -9,8 +8,8 @@ import { plaseazaComanda, schimbaStatus } from "./logica.js";
 const CATEGORII = ["Concerte", "Stand-up", "Teatru", "Workshop-uri"];
 
 // categorie: 1 = Concerte, 2 = Stand-up, 3 = Teatru, 4 = Workshop-uri
-// zile: peste câte zile are loc evenimentul; evidentiat: 1 = apare pe prima pagină
-// pretVechi: doar la evenimentele reduse. Ajunge în istoricul prețurilor, de unde se calculează reducerea.
+// zile = peste câte zile are loc evenimentul
+// pretVechi = prețul dinaintea reducerii
 const EVENIMENTE = [
   {
     categorie: 1, titlu: "Noapte rock la Hala Veche", locatie: "Hala Veche, Brașov",
@@ -104,7 +103,7 @@ const EVENIMENTE = [
   },
 ];
 
-// Comenzi din ultimele săptămâni, ca statisticile să aibă ce arăta. Coșul: {id eveniment: cantitate}
+// comenzi vechi, ca să apară ceva în statistici
 const COMENZI = [
   { zile: -24, cos: { 1: 2 }, status: "livrată" },
   { zile: -20, cos: { 6: 3 }, status: "livrată" },
@@ -120,7 +119,7 @@ const ANA = {
   adresa: "Str. Florilor nr. 1, Brașov", livrare: "electronic", plata: "transfer",
 };
 
-// Data și ora de peste câteva zile; cu minus, de acum câteva zile.
+// zile negative = în trecut
 function moment(zile) {
   const data = new Date();
   data.setDate(data.getDate() + zile);
@@ -163,7 +162,7 @@ function adaugaCupon(cod, tip, valoare, valabilDe, valabilPana, limita) {
 }
 
 export function populeaza() {
-  // schema.sql șterge tabelele vechi și le creează din nou.
+  // schema.sql șterge și tabelele vechi
   db.exec(readFileSync(path.join(import.meta.dirname, "schema.sql"), "utf8"));
 
   tranzactie(() => {
@@ -189,7 +188,7 @@ export function populeaza() {
   }
 }
 
-// Se execută doar când fișierul este pornit direct, nu și când este importat de app.js.
+// doar la npm run populare, nu și când e importat din app.js
 if (import.meta.main) {
   populeaza();
   console.log("Gata. Pornește magazinul cu: npm start");

@@ -1,4 +1,3 @@
-// Partea de client: prima pagină, catalog, eveniment, coș, finalizarea comenzii.
 import express from "express";
 import { emailCorect } from "./cont.js";
 import { acum, db } from "./db.js";
@@ -21,7 +20,7 @@ router.get("/", (req, res) => {
   res.render("acasa.html", { primul: evenimente[0], celelalte: evenimente.slice(1) });
 });
 
-// „Ceramică” devine „ceramica”: normalize desparte litera de semnul ei, iar replace șterge semnele.
+// „Ceramică” devine „ceramica”
 function faraDiacritice(titlu) {
   return titlu.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -31,9 +30,9 @@ router.get("/evenimente", (req, res) => {
   const categorie = numar(req.query.categorie);
   const pretMin = numar(req.query.pret_min);
   const pretMax = numar(req.query.pret_max);
-  const sortare = text(req.query.sortare) || "data"; // dacă lipsește, ordonăm după data evenimentului
+  const sortare = text(req.query.sortare) || "data";
 
-  // Interogarea crește cu fiecare filtru completat; valorile merg separat, prin „?”.
+  // valorile merg separat, prin ?, ca să nu se poată face SQL injection
   let sql = "SELECT * FROM evenimente WHERE activ = 1 AND data_eveniment > ?";
   const valori = [acum()];
   if (categorie) {
@@ -49,7 +48,7 @@ router.get("/evenimente", (req, res) => {
     valori.push(pretMax);
   }
 
-  // Textul din ORDER BY este scris de noi, niciodată luat de la utilizator.
+  // textul din ORDER BY e fix, nu vine de la utilizator
   if (sortare === "nou") sql += " ORDER BY creat_la DESC";
   else if (sortare === "pret_crescator") sql += " ORDER BY pret";
   else if (sortare === "pret_descrescator") sql += " ORDER BY pret DESC";
@@ -57,7 +56,7 @@ router.get("/evenimente", (req, res) => {
 
   let evenimente = db.prepare(sql).all(...valori);
   if (cautare) {
-    // SQLite nu știe că „ă” și „a” sunt aproape la fel, deci căutăm în JavaScript.
+    // SQLite face diferența între „ă” și „a”, așa că filtrez aici
     evenimente = evenimente.filter((e) => faraDiacritice(e.titlu).includes(faraDiacritice(cautare)));
   }
   adaugaReduceri(evenimente);
@@ -66,9 +65,9 @@ router.get("/evenimente", (req, res) => {
 
 router.get("/eveniment/:id", (req, res, next) => {
   const eveniment = gasesteEveniment(req.params.id);
-  if (!eveniment) return next(); // ajunge la pagina 404 din app.js
+  if (!eveniment) return next(); // ajunge la pagina 404
 
-  // A6: evenimente din aceeași categorie, cu prețul cel mai apropiat.
+  // A6: aceeași categorie, preț apropiat
   const similare = db.prepare(
     `SELECT * FROM evenimente
      WHERE activ = 1 AND data_eveniment > ? AND stoc > 0 AND categorie_id = ? AND id != ?
@@ -80,9 +79,6 @@ router.get("/eveniment/:id", (req, res, next) => {
   res.render("eveniment.html", { eveniment, similare, maxim: Math.min(eveniment.stoc, MAXIM_BILETE) });
 });
 
-// ---------- Coșul: în sesiune, ca {"id eveniment": cantitate} ----------
-
-// Verifică stocul și scrie cantitatea în coș. Întoarce true dacă a reușit.
 function puneInCos(req, eveniment, cantitate) {
   const maxim = Math.min(eveniment.stoc, MAXIM_BILETE);
   if (cantitate === null || cantitate < 1 || cantitate > maxim) {
@@ -102,7 +98,7 @@ router.post("/cos/adauga/:id", (req, res, next) => {
   let cantitate = numar(req.body.cantitate);
   const cos = req.session.cos || {};
   if (cantitate > 0 && cos[eveniment.id]) {
-    cantitate += cos[eveniment.id]; // evenimentul este deja în coș, deci adunăm biletele
+    cantitate += cos[eveniment.id]; // era deja în coș
   }
 
   if (puneInCos(req, eveniment, cantitate)) {
@@ -141,7 +137,7 @@ router.post("/cos/cupon", (req, res) => {
   res.redirect("/cos");
 });
 
-// Citește coșul din sesiune și scoate evenimentele care nu mai sunt disponibile.
+// scoate din coș evenimentele care nu mai sunt disponibile
 function liniileCosului(req) {
   const linii = citesteCos(req.session.cos || {});
   const cos = {};
@@ -152,7 +148,6 @@ function liniileCosului(req) {
   return linii;
 }
 
-// Întoarce cuponul aplicat sau null, dacă nu există ori nu mai este valabil.
 function cuponulCosului(req) {
   if (!req.session.cupon) return null;
   const cupon = gasesteCupon(req.session.cupon);
@@ -173,9 +168,7 @@ router.get("/cos", (req, res) => {
   res.render("cos.html", { linii, cupon, sume: calculeazaTotal(linii, cupon, 0) });
 });
 
-// ---------- Finalizarea comenzii ----------
-
-// Verificarea de pe server; cea din browser poate fi ocolită.
+// verific și pe server, pentru că validarea din browser se poate ocoli
 function valideazaComanda(client) {
   const erori = [];
   if (client.nume.length < 3) {
@@ -205,7 +198,6 @@ function valideazaComanda(client) {
   return erori;
 }
 
-// Finalizarea are nevoie de cont și de cel puțin un eveniment în coș.
 function doarCuContSiCos(req, res, next) {
   if (!res.locals.utilizator) {
     req.mesaj("eroare", "Intră în cont ca să trimiți comanda.");
@@ -225,7 +217,7 @@ function arataFinalizarea(req, res, client) {
 }
 
 router.get("/finalizare", doarCuContSiCos, (req, res) => {
-  // Prima deschidere: completăm ce știm din cont.
+  // completez ce știu din cont
   const utilizator = res.locals.utilizator;
   arataFinalizarea(req, res, {
     nume: utilizator.nume,
@@ -251,7 +243,7 @@ router.post("/finalizare", doarCuContSiCos, (req, res) => {
     return arataFinalizarea(req, res, client);
   }
 
-  // Dacă prețul, coșul sau cuponul s-a schimbat de când a văzut pagina, clientul confirmă noul total.
+  // dacă totalul s-a schimbat între timp, clientul trebuie să îl confirme
   const sume = calculeazaTotal(liniileCosului(req), cuponulCosului(req), 0);
   if (numar(req.body.total_vazut) !== sume.total) {
     req.mesaj("eroare", "Totalul comenzii s-a schimbat. Verifică-l și trimite din nou.");
@@ -266,7 +258,7 @@ router.post("/finalizare", doarCuContSiCos, (req, res) => {
       req.mesaj("eroare", eroare.message);
       return res.redirect("/cos");
     }
-    throw eroare; // altă eroare, neașteptată: ajunge la pagina de eroare din app.js
+    throw eroare;
   }
 
   req.session.cos = {};

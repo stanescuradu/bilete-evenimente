@@ -1,4 +1,3 @@
-// Conturi: înregistrare, autentificare, comenzile mele, bilete.
 import bcrypt from "bcryptjs";
 import express from "express";
 import QRCode from "qrcode";
@@ -7,7 +6,7 @@ import { LIVRARE, PLATA, STATUSURI_BILET_VALID, text } from "./logica.js";
 
 export const router = express.Router();
 
-// Verificare simplă: ceva@domeniu.ro. [^\s@]+ înseamnă cel puțin un caracter care nu este spațiu sau @.
+// ceva@domeniu.ro, fără spații
 export function emailCorect(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -16,10 +15,7 @@ function gasesteUtilizator(email) {
   return db.prepare("SELECT * FROM utilizatori WHERE email = ?").get(email);
 }
 
-// ---------- Înregistrare și autentificare ----------
-
-// Ține minte în sesiune cine a intrat în cont, apoi trimite clientul la altă pagină.
-// Sesiunea primește un număr nou, ca unul vechi, aflat de altcineva, să nu mai fie bun.
+// schimb numărul sesiunii la autentificare, ca unul vechi, furat, să nu mai meargă
 function intraInCont(req, res, utilizatorId, pagina) {
   const cos = req.session.cos;
   const cupon = req.session.cupon;
@@ -58,7 +54,7 @@ router.post("/inregistrare", (req, res) => {
     return res.render("inregistrare.html");
   }
 
-  // Salvăm doar hash-ul parolei, niciodată parola. 10 arată cât de greu este de calculat.
+  // 10 = cât de greu se calculează hash-ul
   const hash = bcrypt.hashSync(parola, 10);
   const rezultat = db.prepare("INSERT INTO utilizatori (nume, email, parola_hash) VALUES (?, ?, ?)")
     .run(nume, email, hash);
@@ -93,8 +89,6 @@ router.post("/deconectare", (req, res) => {
   });
 });
 
-// ---------- Comenzile clientului ----------
-
 function doarCuCont(req, res, next) {
   if (!res.locals.utilizator) return res.redirect("/autentificare");
   next();
@@ -106,15 +100,14 @@ router.get("/comenzile-mele", doarCuCont, (req, res) => {
   res.render("comenzile_mele.html", { comenzi });
 });
 
-// Confirmarea și detaliile comenzii, plus biletele cu cod QR.
 router.get("/comanda/:id", doarCuCont, async (req, res, next) => {
-  // Condiția pe utilizator_id oprește un client să vadă comanda altuia.
+  // cu utilizator_id, un client nu poate vedea comanda altuia
   const comanda = db.prepare("SELECT * FROM comenzi WHERE id = ? AND utilizator_id = ?")
     .get(req.params.id, res.locals.utilizator.id);
   if (!comanda) return next();
   const produse = db.prepare("SELECT * FROM comanda_produse WHERE comanda_id = ?").all(comanda.id);
 
-  // Biletele apar doar după ce administratorul confirmă comanda.
+  // biletele apar abia după ce adminul confirmă comanda
   let bilete = [];
   if (STATUSURI_BILET_VALID.includes(comanda.status)) {
     bilete = db.prepare(
@@ -125,7 +118,6 @@ router.get("/comanda/:id", doarCuCont, async (req, res, next) => {
        WHERE comanda_produse.comanda_id = ?`
     ).all(comanda.id);
 
-    // Codul QR conține adresa paginii care verifică biletul.
     const site = req.protocol + "://" + req.get("host");
     for (const bilet of bilete) {
       bilet.qr = await QRCode.toDataURL(site + "/bilet/" + bilet.cod);
@@ -134,7 +126,7 @@ router.get("/comanda/:id", doarCuCont, async (req, res, next) => {
   res.render("comanda.html", { comanda, produse, bilete, livrare: LIVRARE, plata: PLATA });
 });
 
-// Pagina deschisă când se scanează codul QR la intrare.
+// pagina care se deschide la scanarea codului QR
 router.get("/bilet/:cod", (req, res) => {
   const bilet = db.prepare(
     `SELECT evenimente.titlu, evenimente.data_eveniment, evenimente.locatie, comenzi.status
@@ -145,7 +137,7 @@ router.get("/bilet/:cod", (req, res) => {
      WHERE bilete.cod = ?`
   ).get(req.params.cod);
 
-  // Biletul este bun până la sfârșitul zilei în care are loc evenimentul.
+  // valabil până la finalul zilei evenimentului
   let valid = false;
   if (bilet && STATUSURI_BILET_VALID.includes(bilet.status) && bilet.data_eveniment.slice(0, 10) >= azi()) {
     valid = true;
