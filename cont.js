@@ -6,7 +6,6 @@ import { LIVRARE, PLATA, STATUSURI_BILET_VALID, text } from "./logica.js";
 
 export const router = express.Router();
 
-// ceva@domeniu.ro, fara spatii
 export function emailCorect(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -54,7 +53,6 @@ router.post("/inregistrare", (req, res) => {
     return res.render("inregistrare.html");
   }
 
-  // 10 = cat de greu se calculeaza hash-ul
   const hash = bcrypt.hashSync(parola, 10);
   const rezultat = db.prepare("INSERT INTO utilizatori (nume, email, parola_hash) VALUES (?, ?, ?)")
     .run(nume, email, hash);
@@ -101,13 +99,11 @@ router.get("/comenzile-mele", doarCuCont, (req, res) => {
 });
 
 router.get("/comanda/:id", doarCuCont, async (req, res, next) => {
-  // cu utilizator_id, un client nu poate vedea comanda altuia
   const comanda = db.prepare("SELECT * FROM comenzi WHERE id = ? AND utilizator_id = ?")
     .get(req.params.id, res.locals.utilizator.id);
   if (!comanda) return next();
   const produse = db.prepare("SELECT * FROM comanda_produse WHERE comanda_id = ?").all(comanda.id);
 
-  // biletele apar abia dupa ce adminul confirma comanda
   let bilete = [];
   if (STATUSURI_BILET_VALID.includes(comanda.status)) {
     bilete = db.prepare(
@@ -126,7 +122,6 @@ router.get("/comanda/:id", doarCuCont, async (req, res, next) => {
   res.render("comanda.html", { comanda, produse, bilete, livrare: LIVRARE, plata: PLATA });
 });
 
-// pagina care se deschide la scanarea codului QR
 router.get("/bilet/:cod", (req, res) => {
   const bilet = db.prepare(
     `SELECT evenimente.titlu, evenimente.data_eveniment, evenimente.locatie, comenzi.status
@@ -137,7 +132,6 @@ router.get("/bilet/:cod", (req, res) => {
      WHERE bilete.cod = ?`
   ).get(req.params.cod);
 
-  // valabil pana la finalul zilei evenimentului
   let valid = false;
   if (bilet && STATUSURI_BILET_VALID.includes(bilet.status) && bilet.data_eveniment.slice(0, 10) >= azi()) {
     valid = true;

@@ -1,4 +1,3 @@
-// Pornire: npm start, apoi http://localhost:3000
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -14,14 +13,12 @@ import { populeaza } from "./populare.js";
 const DOSAR = import.meta.dirname;
 const LUNI = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"];
 
-// .env e optional
 const FISIER_ENV = path.join(DOSAR, ".env");
 if (existsSync(FISIER_ENV)) {
   process.loadEnvFile(FISIER_ENV);
 }
 const PE_HOSTING = process.env.NODE_ENV === "production";
 
-// la prima pornire nu exista tabele, deci pun datele de test
 const tabel = db.prepare("SELECT name FROM sqlite_master WHERE name = 'evenimente'").get();
 if (!tabel) {
   populeaza();
@@ -32,11 +29,10 @@ app.set("trust proxy", 1); // pe Render, HTTPS se opreste la un proxy din fata a
 
 const sabloane = nunjucks.configure(path.join(DOSAR, "templates"), {
   express: app,
-  autoescape: true, // protectie XSS
+  autoescape: true,
   noCache: !PE_HOSTING,
 });
 
-// datele arata asa: 2027-02-05 19:00
 function zi(text) {
   return Number(text.slice(8, 10));
 }
@@ -60,17 +56,14 @@ sabloane.addFilter("data", data);
 
 app.use("/static", express.static(path.join(DOSAR, "static")));
 
-// sesiunile stau in memorie, deci se pierd la repornire
 app.use(session({
   name: "session",
   secret: process.env.SECRET_KEY || randomBytes(32).toString("hex"),
   resave: false,
   saveUninitialized: false,
-  // sameSite: protectie CSRF
   cookie: { httpOnly: true, sameSite: "lax", secure: PE_HOSTING },
 }));
 
-// mesajele stau in sesiune pana la urmatoarea pagina
 app.use((req, res, next) => {
   req.mesaj = (tip, text) => {
     const mesaje = req.session.mesaje || [];
@@ -90,12 +83,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// dupa mesaje, ca pagina de eroare sa le poata afisa
 app.use(express.urlencoded({ extended: false }));
 
-// res.locals se vede in toate sabloanele
 app.use((req, res, next) => {
-  if (!req.body) req.body = {}; // la GET nu exista formular
+  if (!req.body) req.body = {};
   res.locals.formular = req.body;
   res.locals.cale = req.path.replace(/\/$/, "");
   res.locals.categorii = db.prepare("SELECT * FROM categorii ORDER BY id").all();
@@ -115,7 +106,6 @@ app.use(magazin);
 app.use(cont);
 app.use("/admin", admin);
 
-// nicio ruta nu s-a potrivit
 app.use((req, res) => {
   res.status(404).render("eroare.html", { mesaj: "Pagina căutată nu există." });
 });

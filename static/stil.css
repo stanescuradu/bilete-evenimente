@@ -2,7 +2,7 @@
   font-family: Bricolage; font-weight: 200 800; font-display: swap;
   src: url(font/bricolage-latin.woff2) format("woff2");
 }
-@font-face { /* diacriticele */
+@font-face {
   font-family: Bricolage; font-weight: 200 800; font-display: swap;
   src: url(font/bricolage-latin-ext.woff2) format("woff2");
   unicode-range: U+0100-024F, U+1E00-1EFF;
@@ -12,11 +12,11 @@
   --cerneala: #10223a;
   --antet: #10223a;
   --pe-antet: #ffffff;
-  --bloc: #5cb8e6;          /* blocul de pe prima pagina */
+  --bloc: #5cb8e6;
   --pe-bloc: #10223a;
   --bilet: #10223a;
   --pe-bilet: #ffffff;
-  --accent: #ff7a1a;        /* butoanele */
+  --accent: #ff7a1a;
   --pe-accent: #10223a;
   --legatura: #0b5f94;
   --stins: #55606e;
@@ -44,7 +44,6 @@ img { display: block; max-width: 100%; height: auto; }
 .nota { color: var(--stins); font-size: .9rem; }
 .nr { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* antet si subsol */
 .antet { background: var(--antet); color: var(--pe-antet); border-bottom: 1px solid var(--linie); }
 .antet a, .antet .ca-link { color: var(--pe-antet); text-decoration: none; }
 .antet a:hover, .antet .ca-link:hover { text-decoration: underline; }
@@ -63,7 +62,6 @@ img { display: block; max-width: 100%; height: auto; }
 .subsol-rand { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px; padding-block: 32px; }
 .subsol nav { display: grid; gap: 6px; align-content: start; }
 
-/* butoane si formulare */
 .buton { display: inline-block; border: 0; border-radius: 6px; padding: 10px 18px; background: var(--accent); color: var(--pe-accent);
          font: inherit; font-weight: 650; text-decoration: none; text-align: center; cursor: pointer; }
 .buton:hover { filter: brightness(1.08); }
@@ -87,20 +85,17 @@ legend { font-weight: 600; font-size: .93rem; }
 .filtre { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 28px; }
 .filtre label { display: grid; gap: 5px; }
 
-/* mesaje */
 .mesaj { background: var(--alb); border: 1px solid var(--linie); border-radius: 6px; padding: 12px 16px; margin: 0 0 16px; }
 .mesaj.succes { background: #e2f3e8; border-color: #9ccbae; color: var(--verde); }
 .mesaj.eroare { background: #fdeae8; border-color: #e8aaa5; color: var(--rosu); }
 .status { background: var(--eticheta); border-radius: 99px; padding: 2px 11px; font-size: .9rem; }
 
-/* prima pagina */
 .deschidere { background: var(--bloc); color: var(--pe-bloc); border-radius: 12px; padding: 48px 40px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
 .deschidere h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.02em; max-width: 14ch; margin-bottom: 14px; }
 .legat { white-space: nowrap; }
 .deschidere p { font-size: 1.15rem; max-width: 42ch; margin: 0 0 24px; }
 .deschidere .buton { background: var(--pe-bloc); color: var(--bloc); }
 
-/* biletul mare de pe prima pagina */
 .bilet-mare { display: grid; grid-template-columns: 1fr 104px; background: var(--bilet); color: var(--pe-bilet); text-decoration: none;
               border-radius: 12px; transform: rotate(2deg); }
 .bilet-mare:hover h2 { text-decoration: underline; }
@@ -111,7 +106,6 @@ legend { font-weight: 600; font-size: .93rem; }
 .bilet-mare .cotor { border-color: var(--pe-bilet); }
 .bilet-mare .cotor b { font-size: 3rem; line-height: 1; }
 
-/* cardul unui eveniment */
 .grila { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 24px; }
 .bilet-card { background: var(--alb); border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; display: flex; flex-direction: column; }
 .bilet-card:hover h3 { text-decoration: underline; }
@@ -120,7 +114,6 @@ legend { font-weight: 600; font-size: .93rem; }
 .bilet-text { padding: 14px 16px 16px; min-width: 0; }
 .bilet-text p { margin: 5px 0 0; }
 .cotor { flex: 0 0 74px; display: grid; align-content: center; justify-items: center; border-right: 2px dashed var(--linie); position: relative; }
-/* crestaturile biletului */
 .cotor-dreapta { border-right: 0; border-left: 2px dashed var(--linie); }
 .cotor-dreapta::before, .cotor-dreapta::after { content: ""; position: absolute; left: -13px; right: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--fundal); }
 .cotor-dreapta::before { top: -12px; }
@@ -133,7 +126,6 @@ legend { font-weight: 600; font-size: .93rem; }
 .procent { background: var(--rosu); color: var(--alb); border-radius: 4px; padding: 1px 6px; font-size: .85rem; font-weight: 650; }
 .epuizat { color: var(--rosu); font-weight: 650; }
 
-/* pagina evenimentului */
 .detaliu { display: grid; grid-template-columns: 1fr 320px; background: var(--alb); border: 1px solid var(--linie); border-radius: 14px; }
 .detaliu-text { padding: 0 30px 26px; }
 .detaliu-text img { width: calc(100% + 60px); max-width: none; margin: 0 -30px 26px; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 14px 0 0; }
@@ -146,7 +138,6 @@ legend { font-weight: 600; font-size: .93rem; }
 .descriere { white-space: pre-line; max-width: 62ch; }
 .pret-mare { font-size: 1.6rem; }
 
-/* cos si comanda */
 .doua-coloane { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 32px; align-items: start; }
 .panou { background: var(--alb); border: 1px solid var(--linie); border-radius: 10px; padding: 20px; }
 .panou .rand input { width: 150px; }
@@ -162,7 +153,6 @@ legend { font-weight: 600; font-size: .93rem; }
 .bilet-qr { border: 1px solid var(--linie); display: flex; align-items: center; gap: 24px; max-width: 560px; background: var(--alb); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
 .bilet-qr > div { border-left: 2px dashed var(--linie); padding-left: 24px; min-width: 0; overflow-wrap: anywhere; }
 
-/* tabele si administrare */
 .tabel { overflow-x: auto; background: var(--alb); border-radius: 10px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--linie); }
@@ -178,7 +168,6 @@ th.nr, td.nr { text-align: right; }
 .grafic i { display: block; height: 16px; min-width: 2px; background: var(--legatura); border-radius: 0 4px 4px 0; }
 .legal { max-width: 68ch; }
 
-/* bannerul de cookies */
 .banner { position: fixed; inset: auto 16px 16px; max-width: 760px; margin-inline: auto; background: var(--alb); border: 2px solid var(--cerneala);
           border-radius: 10px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; z-index: 10; }
 .banner p { flex: 1 1 320px; margin: 0; }

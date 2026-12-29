@@ -1,7 +1,6 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-// testele folosesc alta baza de date
 const cale = process.env.BAZA_DE_DATE || path.join(import.meta.dirname, "magazin.db");
 
 export const db = new DatabaseSync(cale);

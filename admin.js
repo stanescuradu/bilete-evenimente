@@ -9,9 +9,8 @@ import { LIVRARE, PLATA, STATUSURI, numar, schimbaStatus, text } from "./logica.
 export const router = express.Router();
 
 const EXTENSII = [".jpg", ".jpeg", ".png", ".webp"];
-const MAXIM = 100000; // limita pentru pret si locuri
+const MAXIM = 100000;
 
-// verific rolul aici, o singura data, pentru toate paginile /admin
 router.use((req, res, next) => {
   const utilizator = res.locals.utilizator;
   if (!utilizator) {
@@ -23,7 +22,7 @@ router.use((req, res, next) => {
   next();
 });
 
-const formular = multer({ limits: { fileSize: 5 * 1024 * 1024 } }); // 5 MB
+const formular = multer({ limits: { fileSize: 5 * 1024 * 1024 } });
 const citesteImaginea = formular.single("imagine");
 
 // new Date muta 31 februarie in martie, de aceea compar rezultatul cu textul primit
@@ -39,8 +38,6 @@ function momentCorect(moment) {
   return data.toISOString().slice(0, 16) === moment;
 }
 
-// A15: statistici
-
 router.get("/", (req, res) => {
   let pana = text(req.query.pana);
   let deLa = text(req.query.de_la);
@@ -48,7 +45,6 @@ router.get("/", (req, res) => {
     pana = azi();
   }
   if (!ziCorecta(deLa) || deLa > pana) {
-    // fara perioada aleasa, arat ultimele 30 de zile
     const inceput = new Date(pana);
     inceput.setUTCDate(inceput.getUTCDate() - 29);
     deLa = inceput.toISOString().slice(0, 10);
@@ -69,7 +65,7 @@ router.get("/", (req, res) => {
 
   let venituri = 0;
   let comenzi = 0;
-  let maxim = 1; // porneste de la 1, ca sa nu impart la 0 in grafic
+  let maxim = 1;
   for (const zi of peZile) {
     venituri += zi.venituri;
     comenzi += zi.comenzi;
@@ -140,12 +136,11 @@ function extensie(fisier) {
 }
 
 function salveazaImaginea(fisier) {
-  const nume = randomUUID() + extensie(fisier); // numele trimis ar putea suprascrie alta imagine
+  const nume = randomUUID() + extensie(fisier);
   writeFileSync(path.join(import.meta.dirname, "static", "imagini", nume), fisier.buffer);
   return nume;
 }
 
-// din istoric se calculeaza reducerea
 function salveazaPret(evenimentId, pret) {
   db.prepare("INSERT INTO istoric_preturi (eveniment_id, pret, de_la) VALUES (?, ?, ?)")
     .run(evenimentId, pret, acum());
@@ -163,7 +158,6 @@ router.post("/evenimente/nou", citesteImaginea, (req, res) => {
   }
   if (erori.length > 0) {
     req.mesajeEroare(erori);
-    // pastrez ce a completat adminul
     return res.render("admin/eveniment.html", { eveniment: req.body, evenimentId: null });
   }
 
@@ -231,7 +225,6 @@ router.post("/evenimente/:id", citesteImaginea, (req, res, next) => {
   res.redirect("/admin/evenimente");
 });
 
-// doar il ascund, pentru ca apare in comenzile vechi
 router.post("/evenimente/:id/sterge", (req, res) => {
   db.prepare("UPDATE evenimente SET activ = 0 WHERE id = ?").run(req.params.id);
   req.mesaj("succes", "Evenimentul a fost șters din magazin.");
@@ -264,8 +257,6 @@ router.post("/comenzi/:id", (req, res, next) => {
   res.redirect("/admin/comenzi/" + comanda.id);
 });
 
-// A8: cupoane
-
 function arataCupoanele(res) {
   const cupoane = db.prepare("SELECT * FROM cupoane ORDER BY id DESC").all();
   res.render("admin/cupoane.html", { cupoane });
@@ -292,7 +283,7 @@ router.post("/cupoane", (req, res) => {
   if (tip !== "procent" && tip !== "fix") {
     erori.push("Alege tipul reducerii.");
   }
-  if (valoare < 1 || (tip === "procent" && valoare > 100)) { // campul gol e null, adica mai mic decat 1
+  if (valoare < 1 || (tip === "procent" && valoare > 100)) {
     erori.push("Valoarea reducerii nu este corectă.");
   }
   if (limita < 1) {

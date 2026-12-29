@@ -1,5 +1,3 @@
--- preturile sunt in lei intregi, cu TVA
-
 DROP TABLE IF EXISTS bilete;
 DROP TABLE IF EXISTS comanda_produse;
 DROP TABLE IF EXISTS comenzi;
@@ -22,7 +20,6 @@ CREATE TABLE categorii (
     nume TEXT NOT NULL UNIQUE
 );
 
--- stoc = locuri libere
 CREATE TABLE evenimente (
     id             INTEGER PRIMARY KEY,
     categorie_id   INTEGER NOT NULL REFERENCES categorii(id),
@@ -33,12 +30,11 @@ CREATE TABLE evenimente (
     pret           INTEGER NOT NULL CHECK (pret > 0),
     stoc           INTEGER NOT NULL CHECK (stoc >= 0),
     imagine        TEXT NOT NULL,
-    evidentiat     INTEGER NOT NULL DEFAULT 0,  -- 1 = pe prima pagina
+    evidentiat     INTEGER NOT NULL DEFAULT 0,
     activ          INTEGER NOT NULL DEFAULT 1,  -- 0 = sters
     creat_la       TEXT NOT NULL
 );
 
--- pentru regula celor 30 de zile
 CREATE TABLE istoric_preturi (
     id           INTEGER PRIMARY KEY,
     eveniment_id INTEGER NOT NULL REFERENCES evenimente(id),
@@ -51,9 +47,9 @@ CREATE TABLE cupoane (
     cod          TEXT NOT NULL UNIQUE,
     tip          TEXT NOT NULL CHECK (tip IN ('procent', 'fix')),
     valoare      INTEGER NOT NULL CHECK (valoare > 0),
-    valabil_de   TEXT NOT NULL,                 -- 'AAAA-LL-ZZ'
+    valabil_de   TEXT NOT NULL,
     valabil_pana TEXT NOT NULL,
-    limita       INTEGER NOT NULL,              -- folosiri in total
+    limita       INTEGER NOT NULL,
     folosiri     INTEGER NOT NULL DEFAULT 0
 );
 
@@ -85,7 +81,6 @@ CREATE TABLE comanda_produse (
     cantitate    INTEGER NOT NULL
 );
 
--- un rand pentru fiecare loc, cu codul din QR
 CREATE TABLE bilete (
     id                 INTEGER PRIMARY KEY,
     comanda_produse_id INTEGER NOT NULL REFERENCES comanda_produse(id),

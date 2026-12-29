@@ -1,4 +1,3 @@
-// bannerul apare pana alegi Accept sau Refuz
 const banner = document.getElementById("banner-cookies");
 banner.hidden = document.cookie.includes("acord_cookies=");
 

@@ -20,7 +20,6 @@ router.get("/", (req, res) => {
   res.render("acasa.html", { primul: evenimente[0], celelalte: evenimente.slice(1) });
 });
 
-// scoate diacriticele si literele mari
 function faraDiacritice(titlu) {
   return titlu.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -32,7 +31,6 @@ router.get("/evenimente", (req, res) => {
   const pretMax = numar(req.query.pret_max);
   const sortare = text(req.query.sortare) || "data";
 
-  // valorile merg separat, prin ?, ca sa nu se poata face SQL injection
   let sql = "SELECT * FROM evenimente WHERE activ = 1 AND data_eveniment > ?";
   const valori = [acum()];
   if (categorie) {
@@ -48,7 +46,6 @@ router.get("/evenimente", (req, res) => {
     valori.push(pretMax);
   }
 
-  // textul din ORDER BY e fix, nu vine de la utilizator
   if (sortare === "nou") sql += " ORDER BY creat_la DESC";
   else if (sortare === "pret_crescator") sql += " ORDER BY pret";
   else if (sortare === "pret_descrescator") sql += " ORDER BY pret DESC";
@@ -65,9 +62,8 @@ router.get("/evenimente", (req, res) => {
 
 router.get("/eveniment/:id", (req, res, next) => {
   const eveniment = gasesteEveniment(req.params.id);
-  if (!eveniment) return next(); // ajunge la pagina 404
+  if (!eveniment) return next();
 
-  // A6: aceeasi categorie, pret apropiat
   const similare = db.prepare(
     `SELECT * FROM evenimente
      WHERE activ = 1 AND data_eveniment > ? AND stoc > 0 AND categorie_id = ? AND id != ?
@@ -98,7 +94,7 @@ router.post("/cos/adauga/:id", (req, res, next) => {
   let cantitate = numar(req.body.cantitate);
   const cos = req.session.cos || {};
   if (cantitate > 0 && cos[eveniment.id]) {
-    cantitate += cos[eveniment.id]; // era deja in cos
+    cantitate += cos[eveniment.id];
   }
 
   if (puneInCos(req, eveniment, cantitate)) {
@@ -137,7 +133,6 @@ router.post("/cos/cupon", (req, res) => {
   res.redirect("/cos");
 });
 
-// scoate din cos evenimentele care nu mai sunt disponibile
 function liniileCosului(req) {
   const linii = citesteCos(req.session.cos || {});
   const cos = {};
@@ -168,7 +163,6 @@ router.get("/cos", (req, res) => {
   res.render("cos.html", { linii, cupon, sume: calculeazaTotal(linii, cupon, 0) });
 });
 
-// verific si pe server, pentru ca validarea din browser se poate ocoli
 function valideazaComanda(client) {
   const erori = [];
   if (client.nume.length < 3) {
@@ -217,7 +211,6 @@ function arataFinalizarea(req, res, client) {
 }
 
 router.get("/finalizare", doarCuContSiCos, (req, res) => {
-  // completez ce stiu din cont
   const utilizator = res.locals.utilizator;
   arataFinalizarea(req, res, {
     nume: utilizator.nume,
