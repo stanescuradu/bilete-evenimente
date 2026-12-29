@@ -6,7 +6,7 @@ import { LIVRARE, PLATA, STATUSURI_BILET_VALID, text } from "./logica.js";
 
 export const router = express.Router();
 
-// ceva@domeniu.ro, fără spații
+// ceva@domeniu.ro, fara spatii
 export function emailCorect(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -15,7 +15,7 @@ function gasesteUtilizator(email) {
   return db.prepare("SELECT * FROM utilizatori WHERE email = ?").get(email);
 }
 
-// schimb numărul sesiunii la autentificare, ca unul vechi, furat, să nu mai meargă
+// schimb numarul sesiunii la autentificare, ca unul vechi, furat, sa nu mai mearga
 function intraInCont(req, res, utilizatorId, pagina) {
   const cos = req.session.cos;
   const cupon = req.session.cupon;
@@ -54,7 +54,7 @@ router.post("/inregistrare", (req, res) => {
     return res.render("inregistrare.html");
   }
 
-  // 10 = cât de greu se calculează hash-ul
+  // 10 = cat de greu se calculeaza hash-ul
   const hash = bcrypt.hashSync(parola, 10);
   const rezultat = db.prepare("INSERT INTO utilizatori (nume, email, parola_hash) VALUES (?, ?, ?)")
     .run(nume, email, hash);
@@ -107,7 +107,7 @@ router.get("/comanda/:id", doarCuCont, async (req, res, next) => {
   if (!comanda) return next();
   const produse = db.prepare("SELECT * FROM comanda_produse WHERE comanda_id = ?").all(comanda.id);
 
-  // biletele apar abia după ce adminul confirmă comanda
+  // biletele apar abia dupa ce adminul confirma comanda
   let bilete = [];
   if (STATUSURI_BILET_VALID.includes(comanda.status)) {
     bilete = db.prepare(
@@ -137,7 +137,7 @@ router.get("/bilet/:cod", (req, res) => {
      WHERE bilete.cod = ?`
   ).get(req.params.cod);
 
-  // valabil până la finalul zilei evenimentului
+  // valabil pana la finalul zilei evenimentului
   let valid = false;
   if (bilet && STATUSURI_BILET_VALID.includes(bilet.status) && bilet.data_eveniment.slice(0, 10) >= azi()) {
     valid = true;

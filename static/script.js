@@ -1,4 +1,4 @@
-// bannerul apare până alegi Accept sau Refuz
+// bannerul apare pana alegi Accept sau Refuz
 const banner = document.getElementById("banner-cookies");
 banner.hidden = document.cookie.includes("acord_cookies=");
 
@@ -20,7 +20,7 @@ document.querySelectorAll("form[data-confirma]").forEach((formular) => {
   });
 });
 
-// un dublu clic ar trimite două comenzi
+// un dublu clic ar trimite doua comenzi
 document.getElementById("formular-comanda")?.addEventListener("submit", (eveniment) => {
   eveniment.target.querySelector("button").disabled = true;
 });

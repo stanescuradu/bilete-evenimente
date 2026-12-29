@@ -14,29 +14,29 @@ import { populeaza } from "./populare.js";
 const DOSAR = import.meta.dirname;
 const LUNI = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"];
 
-// .env e opțional
+// .env e optional
 const FISIER_ENV = path.join(DOSAR, ".env");
 if (existsSync(FISIER_ENV)) {
   process.loadEnvFile(FISIER_ENV);
 }
 const PE_HOSTING = process.env.NODE_ENV === "production";
 
-// la prima pornire nu există tabele, deci pun datele de test
+// la prima pornire nu exista tabele, deci pun datele de test
 const tabel = db.prepare("SELECT name FROM sqlite_master WHERE name = 'evenimente'").get();
 if (!tabel) {
   populeaza();
 }
 
 export const app = express();
-app.set("trust proxy", 1); // pe Render, HTTPS se oprește la un proxy din fața aplicației
+app.set("trust proxy", 1); // pe Render, HTTPS se opreste la un proxy din fata aplicatiei
 
 const sabloane = nunjucks.configure(path.join(DOSAR, "templates"), {
   express: app,
-  autoescape: true, // protecție XSS
+  autoescape: true, // protectie XSS
   noCache: !PE_HOSTING,
 });
 
-// datele arată așa: 2027-02-05 19:00
+// datele arata asa: 2027-02-05 19:00
 function zi(text) {
   return Number(text.slice(8, 10));
 }
@@ -60,17 +60,17 @@ sabloane.addFilter("data", data);
 
 app.use("/static", express.static(path.join(DOSAR, "static")));
 
-// sesiunile stau în memorie, deci se pierd la repornire
+// sesiunile stau in memorie, deci se pierd la repornire
 app.use(session({
   name: "session",
   secret: process.env.SECRET_KEY || randomBytes(32).toString("hex"),
   resave: false,
   saveUninitialized: false,
-  // sameSite: protecție CSRF
+  // sameSite: protectie CSRF
   cookie: { httpOnly: true, sameSite: "lax", secure: PE_HOSTING },
 }));
 
-// mesajele stau în sesiune până la următoarea pagină
+// mesajele stau in sesiune pana la urmatoarea pagina
 app.use((req, res, next) => {
   req.mesaj = (tip, text) => {
     const mesaje = req.session.mesaje || [];
@@ -90,12 +90,12 @@ app.use((req, res, next) => {
   next();
 });
 
-// după mesaje, ca pagina de eroare să le poată afișa
+// dupa mesaje, ca pagina de eroare sa le poata afisa
 app.use(express.urlencoded({ extended: false }));
 
-// res.locals se vede în toate șabloanele
+// res.locals se vede in toate sabloanele
 app.use((req, res, next) => {
-  if (!req.body) req.body = {}; // la GET nu există formular
+  if (!req.body) req.body = {}; // la GET nu exista formular
   res.locals.formular = req.body;
   res.locals.cale = req.path.replace(/\/$/, "");
   res.locals.categorii = db.prepare("SELECT * FROM categorii ORDER BY id").all();
@@ -115,12 +115,12 @@ app.use(magazin);
 app.use(cont);
 app.use("/admin", admin);
 
-// nicio rută nu s-a potrivit
+// nicio ruta nu s-a potrivit
 app.use((req, res) => {
   res.status(404).render("eroare.html", { mesaj: "Pagina căutată nu există." });
 });
 
-// Express știe că e pentru erori după cei 4 parametri
+// Express stie ca e pentru erori dupa cei 4 parametri
 app.use((eroare, req, res, next) => {
   if (eroare.code === "LIMIT_FILE_SIZE") {
     return res.status(413).render("eroare.html", { mesaj: "Fișierul este prea mare. Limita este de 5 MB." });

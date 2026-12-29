@@ -32,7 +32,7 @@ router.get("/evenimente", (req, res) => {
   const pretMax = numar(req.query.pret_max);
   const sortare = text(req.query.sortare) || "data";
 
-  // valorile merg separat, prin ?, ca să nu se poată face SQL injection
+  // valorile merg separat, prin ?, ca sa nu se poata face SQL injection
   let sql = "SELECT * FROM evenimente WHERE activ = 1 AND data_eveniment > ?";
   const valori = [acum()];
   if (categorie) {
@@ -67,7 +67,7 @@ router.get("/eveniment/:id", (req, res, next) => {
   const eveniment = gasesteEveniment(req.params.id);
   if (!eveniment) return next(); // ajunge la pagina 404
 
-  // A6: aceeași categorie, preț apropiat
+  // A6: aceeasi categorie, pret apropiat
   const similare = db.prepare(
     `SELECT * FROM evenimente
      WHERE activ = 1 AND data_eveniment > ? AND stoc > 0 AND categorie_id = ? AND id != ?
@@ -98,7 +98,7 @@ router.post("/cos/adauga/:id", (req, res, next) => {
   let cantitate = numar(req.body.cantitate);
   const cos = req.session.cos || {};
   if (cantitate > 0 && cos[eveniment.id]) {
-    cantitate += cos[eveniment.id]; // era deja în coș
+    cantitate += cos[eveniment.id]; // era deja in cos
   }
 
   if (puneInCos(req, eveniment, cantitate)) {
@@ -137,7 +137,7 @@ router.post("/cos/cupon", (req, res) => {
   res.redirect("/cos");
 });
 
-// scoate din coș evenimentele care nu mai sunt disponibile
+// scoate din cos evenimentele care nu mai sunt disponibile
 function liniileCosului(req) {
   const linii = citesteCos(req.session.cos || {});
   const cos = {};
@@ -168,7 +168,7 @@ router.get("/cos", (req, res) => {
   res.render("cos.html", { linii, cupon, sume: calculeazaTotal(linii, cupon, 0) });
 });
 
-// verific și pe server, pentru că validarea din browser se poate ocoli
+// verific si pe server, pentru ca validarea din browser se poate ocoli
 function valideazaComanda(client) {
   const erori = [];
   if (client.nume.length < 3) {
@@ -217,7 +217,7 @@ function arataFinalizarea(req, res, client) {
 }
 
 router.get("/finalizare", doarCuContSiCos, (req, res) => {
-  // completez ce știu din cont
+  // completez ce stiu din cont
   const utilizator = res.locals.utilizator;
   arataFinalizarea(req, res, {
     nume: utilizator.nume,
@@ -243,7 +243,7 @@ router.post("/finalizare", doarCuContSiCos, (req, res) => {
     return arataFinalizarea(req, res, client);
   }
 
-  // dacă totalul s-a schimbat între timp, clientul trebuie să îl confirme
+  // daca totalul s-a schimbat intre timp, clientul trebuie sa il confirme
   const sume = calculeazaTotal(liniileCosului(req), cuponulCosului(req), 0);
   if (numar(req.body.total_vazut) !== sume.total) {
     req.mesaj("eroare", "Totalul comenzii s-a schimbat. Verifică-l și trimite din nou.");

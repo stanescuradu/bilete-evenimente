@@ -24,14 +24,14 @@ export function doarCifre(valoare) {
   return /^\d+$/.test(valoare);
 }
 
-// null dacă textul nu e un număr întreg
+// null daca textul nu e un numar intreg
 export function numar(valoare) {
   const curat = text(valoare);
   if (doarCifre(curat)) return Number(curat);
   return null;
 }
 
-// undefined dacă e șters sau a trecut
+// undefined daca e sters sau a trecut
 export function gasesteEveniment(id) {
   return db.prepare(
     `SELECT evenimente.*, categorii.nume AS categorie
@@ -40,13 +40,13 @@ export function gasesteEveniment(id) {
   ).get(id, acum());
 }
 
-// cel mai mic preț din cele 30 de zile dinaintea prețului actual,
-// sau null dacă nu e reducere
+// cel mai mic pret din cele 30 de zile dinaintea pretului actual,
+// sau null daca nu e reducere
 export function pretAnterior(evenimentId) {
   const istoric = db.prepare(
     "SELECT pret, de_la FROM istoric_preturi WHERE eveniment_id = ? ORDER BY de_la"
   ).all(evenimentId);
-  if (istoric.length < 2) return null; // prețul nu s-a schimbat niciodată
+  if (istoric.length < 2) return null; // pretul nu s-a schimbat niciodata
 
   const actual = istoric[istoric.length - 1];
   const inceput = new Date(actual.de_la);
@@ -55,7 +55,7 @@ export function pretAnterior(evenimentId) {
   let minim = null;
   for (let i = 0; i < istoric.length - 1; i++) {
     const pret = istoric[i].pret;
-    // un preț a fost valabil până la următorul
+    // un pret a fost valabil pana la urmatorul
     const sfarsit = new Date(istoric[i + 1].de_la);
     if (sfarsit > inceput && (minim === null || pret < minim)) {
       minim = pret;
@@ -77,7 +77,7 @@ export function adaugaReduceri(evenimente) {
   return evenimente;
 }
 
-// coșul din sesiune: { idEveniment: cantitate }
+// cosul din sesiune: { idEveniment: cantitate }
 export function citesteCos(cos) {
   const linii = [];
   for (const id in cos) {
@@ -93,7 +93,7 @@ export function gasesteCupon(cod) {
   return db.prepare("SELECT * FROM cupoane WHERE cod = ?").get(cod);
 }
 
-// null înseamnă că e bun
+// null inseamna ca e bun
 export function verificaCupon(cupon) {
   if (!cupon) return "Codul de reducere nu există.";
   if (azi() < cupon.valabil_de) return "Codul de reducere nu este încă valabil.";
@@ -110,9 +110,9 @@ export function calculeazaTotal(linii, cupon, costLivrare) {
 
   let reducere = 0;
   if (cupon && cupon.tip === "procent") {
-    reducere = Math.floor(subtotal * cupon.valoare / 100); // rotunjit în jos, la lei întregi
+    reducere = Math.floor(subtotal * cupon.valoare / 100); // rotunjit in jos, la lei intregi
   } else if (cupon) {
-    reducere = Math.min(cupon.valoare, subtotal); // ca totalul să nu fie negativ
+    reducere = Math.min(cupon.valoare, subtotal); // ca totalul sa nu fie negativ
   }
 
   return {
@@ -153,12 +153,12 @@ function salveazaBilete(comandaId, linie) {
   ).run(comandaId, eveniment.id, eveniment.titlu, eveniment.pret, linie.cantitate);
 
   for (let i = 0; i < linie.cantitate; i++) {
-    const cod = randomBytes(8).toString("hex"); // aleator, ca să nu poată fi ghicit
+    const cod = randomBytes(8).toString("hex"); // aleator, ca sa nu poata fi ghicit
     db.prepare("INSERT INTO bilete (comanda_produse_id, cod) VALUES (?, ?)").run(rezultat.lastInsertRowid, cod);
   }
 }
 
-// totul într-o tranzacție, ca doi clienți să nu ia același loc
+// totul intr-o tranzactie, ca doi clienti sa nu ia acelasi loc
 export function plaseazaComanda(utilizatorId, cos, client, codCupon) {
   return tranzactie(() => {
     const linii = citesteCos(cos);
@@ -181,7 +181,7 @@ export function plaseazaComanda(utilizatorId, cos, client, codCupon) {
   });
 }
 
-// o comandă anulată rămâne anulată
+// o comanda anulata ramane anulata
 export function schimbaStatus(comandaId, statusNou) {
   return tranzactie(() => {
     const comanda = db.prepare("SELECT status, cod_cupon FROM comenzi WHERE id = ?").get(comandaId);
@@ -189,7 +189,7 @@ export function schimbaStatus(comandaId, statusNou) {
 
     db.prepare("UPDATE comenzi SET status = ? WHERE id = ?").run(statusNou, comandaId);
 
-    // la anulare se întorc locurile și folosirea cuponului
+    // la anulare se intorc locurile si folosirea cuponului
     if (statusNou === "anulată") {
       db.prepare("UPDATE cupoane SET folosiri = folosiri - 1 WHERE cod = ? AND folosiri > 0").run(comanda.cod_cupon);
       const produse = db.prepare("SELECT * FROM comanda_produse WHERE comanda_id = ?").all(comandaId);

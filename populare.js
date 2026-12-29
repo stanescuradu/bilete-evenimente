@@ -1,4 +1,4 @@
-// șterge tot și pune datele de test: npm run populare
+// sterge tot si pune datele de test: npm run populare
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
@@ -8,8 +8,8 @@ import { plaseazaComanda, schimbaStatus } from "./logica.js";
 const CATEGORII = ["Concerte", "Stand-up", "Teatru", "Workshop-uri"];
 
 // categorie: 1 = Concerte, 2 = Stand-up, 3 = Teatru, 4 = Workshop-uri
-// zile = peste câte zile are loc evenimentul
-// pretVechi = prețul dinaintea reducerii
+// zile = peste cate zile are loc evenimentul
+// pretVechi = pretul dinaintea reducerii
 const EVENIMENTE = [
   {
     categorie: 1, titlu: "Noapte rock la Hala Veche", locatie: "Hala Veche, Brașov",
@@ -103,7 +103,7 @@ const EVENIMENTE = [
   },
 ];
 
-// comenzi vechi, ca să apară ceva în statistici
+// comenzi vechi, ca sa apara ceva in statistici
 const COMENZI = [
   { zile: -24, cos: { 1: 2 }, status: "livrată" },
   { zile: -20, cos: { 6: 3 }, status: "livrată" },
@@ -119,7 +119,7 @@ const ANA = {
   adresa: "Str. Florilor nr. 1, Brașov", livrare: "electronic", plata: "transfer",
 };
 
-// zile negative = în trecut
+// zile negative = in trecut
 function moment(zile) {
   const data = new Date();
   data.setDate(data.getDate() + zile);
@@ -162,7 +162,7 @@ function adaugaCupon(cod, tip, valoare, valabilDe, valabilPana, limita) {
 }
 
 export function populeaza() {
-  // schema.sql șterge și tabelele vechi
+  // schema.sql sterge si tabelele vechi
   db.exec(readFileSync(path.join(import.meta.dirname, "schema.sql"), "utf8"));
 
   tranzactie(() => {
@@ -188,7 +188,7 @@ export function populeaza() {
   }
 }
 
-// doar la npm run populare, nu și când e importat din app.js
+// doar la npm run populare, nu si cand e importat din app.js
 if (import.meta.main) {
   populeaza();
   console.log("Gata. Pornește magazinul cu: npm start");
