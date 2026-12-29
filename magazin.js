@@ -20,7 +20,7 @@ router.get("/", (req, res) => {
   res.render("acasa.html", { primul: evenimente[0], celelalte: evenimente.slice(1) });
 });
 
-// „Ceramică” devine „ceramica”
+// scoate diacriticele si literele mari
 function faraDiacritice(titlu) {
   return titlu.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -56,7 +56,7 @@ router.get("/evenimente", (req, res) => {
 
   let evenimente = db.prepare(sql).all(...valori);
   if (cautare) {
-    // SQLite face diferența între „ă” și „a”, așa că filtrez aici
+    // SQLite nu gaseste ceramica daca titlul are diacritice, asa ca filtrez aici
     evenimente = evenimente.filter((e) => faraDiacritice(e.titlu).includes(faraDiacritice(cautare)));
   }
   adaugaReduceri(evenimente);
